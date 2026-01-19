@@ -6,11 +6,12 @@
       filterDisplay="row"
       paginator
       paginatorTemplate="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
+      :loading="loading"
       :rows="10"
       :rowsPerPageOptions="[10, 20, 50]"
       showGridlines
       tableStyle="min-width: 50rem"
-      :dataKey="(row) => `${row.rfId}_${row.receiveNo}`"
+      :dataKey="(row) => `${row.rfId}`"
       :scrollHeight="'500px'"
       scrollable
       :globalFilterFields="productTransactionColumns.map((c) => c.field)"
@@ -27,16 +28,21 @@
         :showFilterMatchModes="false"
         sortable
       >
-        <template v-if="col.field == 'receiveNo'" #body="slotProps">
+        <template v-if="col.field == 'outNo'" #body="slotProps">
           <span
             @click="
               async () => {
-                edit(slotProps.data.receiveNo);
+                await edit(
+                  slotProps.data.outNo,
+                  slotProps.data.itemCode,
+                  slotProps.data.colorCode,
+                  slotProps.data.size
+                );
                 await router.push('/queueoutstock/create');
               }
             "
             class="text-sky-600 hover:underline cursor-pointer"
-            >{{ slotProps.data.receiveNo }}
+            >{{ slotProps.data.outNo }}
           </span>
         </template>
         <template
@@ -127,7 +133,7 @@
         </template>
 
         <template
-          v-if="col.field == 'receiveNo'"
+          v-if="col.field == 'outNo'"
           #filter="{ filterCallback, filterModel }"
         >
           <InputText
@@ -262,8 +268,9 @@ import { formatDate } from "@/utils/format";
 
 import { useFPSProductTransCompose } from "@/features/ReceiveStockAndRegister/ui/composables/useFPSProductTransCompose";
 import { useFPSWarehouseCompos } from "@/features/ReceiveStockAndRegister/ui/composables/useFPSWarehouseCompos";
-import { InoutTypeApi } from "@/features/Outstock/outstock.api";
+import { GetOutDetail, InoutTypeApi } from "@/features/Outstock/outstock.api";
 import { outstockStore } from "@/features/Outstock/outstock.store";
+import { tr } from "zod/v4/locales";
 
 const { getTrans } = useFPSProductTransCompose();
 const { GetReceiveIn } = useFPSWarehouseCompos();
@@ -272,6 +279,7 @@ const RECEIVE_STORE = receiveStockStore();
 const OUTSTOCK_STORE = outstockStore();
 const products = ref<ProductTransactionResult[]>();
 const optionInOutType = ref<string[]>([]);
+const loading = ref<boolean>(false);
 
 const filters = ref({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -310,20 +318,13 @@ const productTransactionColumns = ref([
   { field: "itemCode", header: "ItemCode", filter: true },
   { field: "colorCode", header: "Color", filter: true },
   { field: "size", header: "Size", filter: true },
-  { field: "receiveNo", header: "Out No", filter: true },
+  { field: "outNo", header: "Out No", filter: true },
+  { field: "outType", header: "Out Type", filter: true },
+  { field: "receiveNo", header: "Receive No", filter: true },
 
   {
     field: "receiveDate",
     header: "Receive Date",
-    dataType: "date",
-    filter: true,
-  },
-  { field: "inType", header: "Out Type", filter: true },
-  { field: "invoiceNo", header: "Invoice No", filter: true },
-
-  {
-    field: "invoiceDate",
-    header: "Invoice Date",
     dataType: "date",
     filter: true,
   },
@@ -345,7 +346,6 @@ const productTransactionColumns = ref([
     filter: true,
   },
 
-  { field: "outNo", header: "Out No", filter: true },
   { field: "inputBy", header: "Input By", filter: true },
 
   {
@@ -388,13 +388,25 @@ const clearDatePicker = () => {
   selectDate.value = null; // สำคัญมาก
   products.value = data.value; // reset table
 };
-const edit = (receiveNo: string) => {
-  RECEIVE_STORE.editReceiveId = receiveNo;
-  OUTSTOCK_STORE.OUT_EDITID = receiveNo;
+const edit = async (
+  outNo: string,
+  itemCode: string,
+  color: string,
+  size: string
+) => {
+  OUTSTOCK_STORE.OUT_EDITID = outNo;
+  OUTSTOCK_STORE.requestOutStock = {
+    outNo: outNo,
+    itemCode: itemCode,
+    color: color,
+    size: size,
+  };
 };
 
 onMounted(async () => {
-  data.value = await getTrans();
+  loading.value = true;
+  const resOut = await GetOutDetail();
+  data.value = resOut.data;
   products.value = data.value;
   const res = await InoutTypeApi();
   console.log(res);
@@ -405,6 +417,7 @@ onMounted(async () => {
   }
 
   await nextTick();
+  loading.value = false;
 });
 watch(products, (newVal) => {
   console.log("Products updated:", newVal);

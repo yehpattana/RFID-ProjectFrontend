@@ -1,8 +1,10 @@
 import { apiService } from "@/lib/service";
 import type {
+  CreateWarehouseOutDTO,
   OutRequest,
   OutstockRequest,
   ScanOutStockRequest,
+  ShowRequestOutResponseDTO,
 } from "./outstock.model";
 
 const API_PATH = "/rfidApi/FPSProductOnline/";
@@ -154,6 +156,40 @@ export const InoutTypeApi = async () => {
   try {
     const res = await apiService.get(
       "/rfidApi/FPSWarehouseInOutType/OutOptions"
+    );
+    return res.data;
+  } catch (err: any) {
+    throw err;
+  }
+};
+
+export const GetOutDetail = async () => {
+  try {
+    const res = await apiService.get("/rfidApi/FPSProductOnline/GetOutDetail");
+    return res.data;
+  } catch (err: any) {
+    throw err;
+  }
+};
+
+export const CreateWarehouseOutstock = async (req: CreateWarehouseOutDTO) => {
+  try {
+    const res = await apiService.post(
+      "/rfidApi/FPSWarehouse/CreateWarehouseOutstock",
+      req
+    );
+
+    return res.data;
+  } catch (err: any) {
+    throw err;
+  }
+};
+
+export const GetShowRequestOut = async (req: ShowRequestOutResponseDTO) => {
+  try {
+    const res = await apiService.post(
+      "/rfidApi/FPSWarehouse/GetShowRequestOUT",
+      req
     );
     return res.data;
   } catch (err: any) {

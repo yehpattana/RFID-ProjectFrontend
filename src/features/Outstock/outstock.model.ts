@@ -22,6 +22,7 @@ export interface RequestOutItem {
   size?: string;
   qty: number;
   uom: string;
+  outStatus?: boolean;
 }
 
 export interface OutstockRequest {
@@ -79,4 +80,22 @@ export interface OutRequest {
   outQty: number;
   uom: string;
   outStatus: string | null;
+}
+
+export interface CreateWarehouseOutDTO {
+  outNo: string;
+  outDate: Date;
+  outType: string;
+  productCode: string;
+  colorCode: string;
+  size: string;
+  outQty: number;
+  rfidlist: string[];
+}
+
+export interface ShowRequestOutResponseDTO {
+  outNo: string;
+  itemCode: string;
+  color: string;
+  size: string;
 }

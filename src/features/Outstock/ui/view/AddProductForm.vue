@@ -191,8 +191,8 @@ const onFormSubmit = (e: FormSubmitEvent) => {
             qty: payload.qty,
             uom: resUom.data || "N/A",
           };
-
-          if (res.data.length < 1) {
+          console.error(res.data.length);
+          if (res.data.length <= 0) {
             itemListRequest.value.push(newItem);
 
             emit("update:itemListRequest", newItem);

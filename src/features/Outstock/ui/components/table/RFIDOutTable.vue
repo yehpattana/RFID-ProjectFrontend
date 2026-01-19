@@ -42,19 +42,13 @@
           <label class="text-sm text-gray-400 font-semibold"
             >Total : {{ listData.length }} / {{ maxScaned ?? 0 }}</label
           >
-          <label
-            v-if="listData.filter((item) => item.status).length > 0"
-            class="text-sm text-rose-500 font-semibold"
-            >duplicate :
-            {{ listData.filter((item) => item.status).length }} !</label
-          >
         </div>
 
         <div class="col-span-2 flex items-end gap-2">
           <Button
             @click="handleAddRfid"
             severity="success"
-            label="ADD RFID"
+            label="SUBMIT"
             :disabled="
               listData.length !== maxScaned ||
               listData.filter((item) => !item.status).length > 0 ||
@@ -94,7 +88,7 @@
           v-else
         >
           <i class="pi pi-check" style="font-size: 1rem"></i>
-          <span> Can Register </span>
+          <span> Can Out </span>
         </span>
       </template>
     </Column>
@@ -155,7 +149,6 @@ const handleAddRfid = () => {
   emit("addrfid", listData.value);
   stopRfid(store.IP, store.PORT);
   isScan.value = false;
-  listData.value = [];
 };
 onMounted(async () => {
   await signalR.startConnection();

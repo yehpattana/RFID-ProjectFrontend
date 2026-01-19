@@ -23,6 +23,7 @@
               }
             "
             security="primary"
+            :disabled="closable"
             label="Add Product"
           />
         </div>
@@ -49,6 +50,7 @@
             severity="danger"
             text
             rounded
+            :disabled="closable"
             @click="removeItem(index)"
           />
         </template>
@@ -74,6 +76,7 @@ import { getDetailRequest } from "@/features/Outstock/outstock.api";
 const visible = ref(false);
 const OUTSTOCK_STORE = outstockStore();
 const props = defineProps<{ showBtn: boolean }>();
+const closable = ref(false);
 const outStockColumns = ref([
   { field: "productCode", header: "Product Code", filter: true },
   { field: "color", header: "Color", filter: true },
@@ -140,6 +143,23 @@ watch(
 
     const res = await getDetailRequest(newVal);
     console.log(res);
+    OUTSTOCK_STORE.itemListRequest = res.data.map((item: any) => ({
+      productCode: item.itemCode,
+      color: item.colorCode,
+      size: item.size,
+      qty: item.outQty,
+      uom: item.uom,
+      outStatus: item.outStatus,
+    }));
+
+    if (
+      OUTSTOCK_STORE.itemListRequest.filter((item) => item.outStatus === true)
+        .length > 0
+    ) {
+      closable.value = true;
+    } else {
+      closable.value = false;
+    }
   },
   { immediate: true }
 );

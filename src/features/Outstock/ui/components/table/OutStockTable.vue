@@ -67,7 +67,44 @@
           />
         </template>
       </Column>
+      <Column header="Action" :exportable="false" style="width: 120px">
+        <template #body="{ data }">
+          <div class="flex gap-2 justify-center">
+            <Button
+              label="Scan Out"
+              size="small"
+              severity="info"
+              @click="edit(data.outNo)"
+            />
 
+            <Button
+              @click="
+                async () => {
+                  edit(data.outNo);
+                  console.log(data);
+                  OUTSTOCK_STORE.requestOutStock = {
+                    outNo: data.outNo,
+                    itemCode: data.itemCode,
+                    color: data.colorCode,
+                    size: data.size,
+                  };
+                  await router.push('/queueoutstock/create');
+                }
+              "
+              label="Edit Request"
+              size="small"
+              severity="secondary"
+            />
+
+            <!-- <Button
+              icon="pi pi-trash"
+              size="small"
+              severity="danger"
+              @click="remove(data.outNo)"
+            /> -->
+          </div>
+        </template>
+      </Column>
       <template #footer> Total {{ products?.length ?? 0 }} items </template>
     </DataTable>
   </div>
@@ -157,7 +194,7 @@ const clearDatePicker = () => {
 };
 const edit = (receiveNo: string) => {
   OUTSTOCK_STORE.OUT_EDITID = receiveNo;
-  console.log(OUTSTOCK_STORE.OUT_EDITID);
+  console.log(receiveNo);
   router.push("/queueoutstock/scanoutstock");
 };
 

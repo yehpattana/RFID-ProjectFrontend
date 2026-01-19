@@ -32,12 +32,11 @@
         </div>
       </div>
 
-      <div class="col-span-2">
-        <!-- Out Stock Details Table -->
+      <!-- <div class="col-span-2">
         <div class="w-full h-full space-y-2 rounded-xl shadow-xl border-1 p-3">
           <OutMainTable />
         </div>
-      </div>
+      </div> -->
     </div>
   </div>
 </template>

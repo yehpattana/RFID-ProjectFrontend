@@ -180,6 +180,7 @@
         :request="request"
       />
     </div>
+    <ConfirmDialog></ConfirmDialog>
   </div>
 </template>
 
@@ -188,16 +189,23 @@ import { ref, watch } from "vue";
 import { z } from "zod";
 import { zodResolver } from "@primevue/forms/resolvers/zod";
 import type { FormSubmitEvent } from "@primevue/forms";
-import type { ScanOutStockRequest } from "@/features/Outstock/outstock.model";
+import type {
+  CreateWarehouseOutDTO,
+  ScanOutStockRequest,
+} from "@/features/Outstock/outstock.model";
 import RFIDOutTable from "../components/table/RFIDOutTable.vue";
 import RFIDTable from "@/features/ReceiveStockAndRegister/ui/components/table/RFIDTable.vue";
 import type { RFIDType } from "@/features/ReceiveStockAndRegister/types/rfidtype";
 import DatePicker from "primevue/datepicker";
 import { outstockStore } from "../../outstock.store";
 import {
+  CreateWarehouseOutstock,
   fetchRequestOutstockByOutNo,
   getDetailRequest,
+  GetShowRequestOut,
 } from "../../outstock.api";
+import ConfirmDialog from "primevue/confirmdialog";
+import { useConfirm } from "primevue";
 // === store ===
 const OUTSTOCK_STORE = outstockStore();
 // ===== form ref =====
@@ -213,6 +221,7 @@ const request = ref<ScanOutStockRequest>({
   size: "",
   outQty: 0,
 });
+const confirm = useConfirm();
 // ===== initial values =====
 const initialValues = {
   requestOutNo: "AUTO-GEN",
@@ -261,9 +270,73 @@ const onFormSubmit = (e: FormSubmitEvent) => {
   // - call API
 };
 
-const addRFID = (rfid: RFIDType[]) => {
+const addRFID = async (rfid: RFIDType[]) => {
   console.log("ADD RFID:", rfid);
-  //   qtyOut.value += 1;
+  let newDate = new Date();
+  if (request.value.outDate !== undefined) {
+    newDate = new Date(request.value.outDate);
+  }
+  var newItem: CreateWarehouseOutDTO = {
+    outNo: request.value.requestOutNo,
+    productCode: request.value.productCode,
+    colorCode: request.value.color,
+    size: request.value.size,
+    outType: request.value.outType,
+    outDate: newDate,
+    outQty: request.value.outQty,
+    rfidlist: rfid.map((item) => item.rfid),
+  };
+  confirm.require({
+    message: "Are you sure you want to save?",
+    header: "Confirmation",
+    icon: "pi pi-trash",
+    rejectProps: {
+      label: "Cancel",
+      severity: "secondary",
+      outlined: true,
+    },
+    acceptProps: {
+      label: "Save",
+    },
+    accept: async () => {
+      try {
+        const res = await CreateWarehouseOutstock(newItem);
+        console.log(res);
+        if (res.isSuccess) {
+          alert("Save successful");
+          OUTSTOCK_STORE.requestScanOutstock = {
+            requestOutNo: "AUTO-GEN",
+            outType: "Adjust",
+            outDate: new Date(),
+
+            productCode: "",
+            color: "",
+            size: "",
+            outQty: 0,
+          };
+          formRef.value.setValues({
+            requestOutNo: "AUTO-GEN",
+            outType: "Adjust",
+            outDate: new Date(),
+
+            productCode: "",
+            color: "",
+            size: "",
+            outQty: null,
+          });
+          qtyOut.value = 0;
+        } else {
+          alert("Save failed: " + res.message);
+        }
+      } catch (err) {
+        console.log(err);
+        alert("Save failed: " + err);
+        return;
+      }
+    },
+    reject: async () => {},
+  });
+  // qtyOut.value += 1;
 };
 watch(
   () => request.value.outQty,
@@ -286,40 +359,45 @@ watch(
 );
 
 watch(
-  () => OUTSTOCK_STORE.OUT_EDITID,
+  () => OUTSTOCK_STORE.requestOutStock,
   async (newVal) => {
-    // request.value = newVal;
     console.log(newVal);
-    if (newVal == "" || newVal == null) {
-      return;
-    }
+    if (!newVal) return;
 
-    const res = await fetchRequestOutstockByOutNo(newVal);
-    console.log(res.data[0]);
+    const res = await GetShowRequestOut(newVal);
+    const data = res.data?.[0];
+    if (!data) return;
+
     formRef.value.setValues({
-      requestOutNo: res.data[0].outNo,
-      outType: res.data[0].outType,
-
-      productCode: res.data[0].itemCode,
-      color: res.data[0].colorCode,
-      size: res.data[0].size,
-      outQty: res.data[0].outQty,
+      requestOutNo: data.outNo,
+      outType: data.outType,
+      productCode: data.itemCode,
+      color: data.colorCode,
+      size: data.size,
+      outQty: data.outQty,
     });
-    request.value = {
-      requestOutNo: res.data[0].outNo,
-      outType: res.data[0].outType,
-      outDate: new Date(res.data[0].outDate),
 
-      productCode: res.data[0].itemCode,
-      color: res.data[0].colorCode,
-      size: res.data[0].size,
-      outQty: res.data[0].outQty,
+    request.value = {
+      requestOutNo: data.outNo,
+      outType: data.outType,
+      outDate: data.outDate,
+      productCode: data.itemCode,
+      color: data.colorCode,
+      size: data.size,
+      outQty: data.outQty,
     };
-    qtyOut.value = res.data[0].outQty;
-    const details = await getDetailRequest(newVal);
-    console.log(details);
+
+    qtyOut.value = data.outQty;
   },
   { immediate: true }
+);
+
+watch(
+  () => OUTSTOCK_STORE.OUT_EDITID,
+  async (newVal) => {
+    if (!newVal) return;
+    await getDetailRequest(newVal);
+  }
 );
 </script>
 

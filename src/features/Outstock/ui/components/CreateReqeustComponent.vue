@@ -13,7 +13,7 @@
       >
         CREATE REQUEST OUTSTOCK SCREEN
         <Button
-          v-if="RECEIVE_STORE.editRequestId"
+          v-if="OUTSTOCK_STORE.OUT_EDITID"
           severity="danger"
           label="Delete"
           @click="onDelete"
@@ -39,7 +39,7 @@
               @click="autorunRequestNo"
               size="small"
               label="Auto run"
-              :disabled="RECEIVE_STORE.editRequestId != null"
+              :disabled="OUTSTOCK_STORE.OUT_EDITID != null"
             />
           </div>
 
@@ -64,6 +64,8 @@
               size="small"
               placeholder="Select request date"
               dateFormat="dd/mm/yy"
+              :readonly="closable"
+              :disabled="closable"
               fluid
             />
 
@@ -90,6 +92,8 @@
               size="small"
               name="outType"
               placeholder="Select Out Type"
+              :readonly="closable"
+              :disabled="closable"
               fluid
             />
 
@@ -114,6 +118,8 @@
               size="small"
               name="requestBy"
               placeholder="Enter Request By"
+              :readonly="closable"
+              :disabled="closable"
               fluid
             />
           </div>
@@ -132,6 +138,8 @@
               :loading="loading"
               :options="optionPO"
               placeholder="Select PO No"
+              :readonly="closable"
+              :disabled="closable"
               fluid
             />
           </div>
@@ -140,13 +148,12 @@
         <!-- Submit -->
         <div class="col-span-2 mt-4">
           <Button
-            :severity="OUTSTOCK_STORE.OUT_EDITID ? 'warn' : 'success'"
-            :label="
-              OUTSTOCK_STORE.OUT_EDITID ? 'Submit to edit' : 'Submit to save'
-            "
+            :severity="isEditMode ? 'warn' : 'success'"
+            :label="isEditMode ? 'Submit to edit' : 'Submit to save'"
             type="submit"
             fluid
-            :disabled="OUTSTOCK_STORE.itemListRequest.length < 1"
+            :readonly="closable"
+            :disabled="closable"
           />
         </div>
       </div>
@@ -162,7 +169,7 @@ import { receiveStockStore } from "@/features/ReceiveStockAndRegister/store/rece
 import { useFPSWarehouseCompos } from "@/features/ReceiveStockAndRegister/ui/composables/useFPSWarehouseCompos";
 import { useMaster } from "@/stores/MasterStore";
 import { useConfirm, useToast } from "primevue";
-import { nextTick, onMounted, ref, toRaw, watch } from "vue";
+import { nextTick, onMounted, onUnmounted, ref, toRaw, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import DatePicker from "primevue/datepicker";
@@ -177,6 +184,7 @@ import {
   AutorunOutNo,
   createRequestOutstock,
   fetchRequestOutstockByOutNo,
+  GetShowRequestOut,
   PODescApi,
   warehouseInOutType,
 } from "../../outstock.api";
@@ -201,13 +209,14 @@ const AUTH_STORE = AuthStore();
 const OUTSTOCK_STORE = outstockStore();
 const formRef = ref<any>();
 
-const optionsWarehouse = ref<string[]>([]);
+const isEditMode = ref<boolean>(false);
 const initialValues = ref({
   outType: "Outstock",
 });
 const optionPO = ref<string[]>([]);
 const optionInOutType = ref<string[]>([]);
 const loading = ref<boolean>(false);
+const closable = ref(false);
 const onDelete = () => {
   confirm.require({
     message: "Are you sure you want to delete?",
@@ -352,10 +361,15 @@ const autorunRequestNo = async () => {
 
 onMounted(async () => {
   console.log(OUTSTOCK_STORE.OUT_EDITID);
-  if (OUTSTOCK_STORE.OUT_EDITID != "" && OUTSTOCK_STORE.OUT_EDITID != null) {
-    const res = await fetchRequestOutstockByOutNo(OUTSTOCK_STORE.OUT_EDITID!);
+  if (
+    OUTSTOCK_STORE.OUT_EDITID != "" &&
+    OUTSTOCK_STORE.OUT_EDITID != null &&
+    OUTSTOCK_STORE.requestScanOutstock != null
+  ) {
+    const res = await fetchRequestOutstockByOutNo(OUTSTOCK_STORE.OUT_EDITID);
     console.log(res);
     if (res.data.length > 0) {
+      isEditMode.value = true;
       formRef.value.setValues({
         requestNo: res.data[0].outNo,
         requestDate: new Date(res.data[0].requestDate),
@@ -363,22 +377,7 @@ onMounted(async () => {
         requestBy: res.data[0].requestBy,
         outsourcePONo: res.data[0].poNo,
       });
-
-      // formRef.value.setValues({
-      //   requestNo: OUTSTOCK_STORE.editRequestOutstock.header.requestNo,
-      //   requestDate: new Date(OUTSTOCK_STORE.editRequestOutstock.header.requestDate),
-      //   outType: OUTSTOCK_STORE.editRequestOutstock.header.outType,
-      //   requestBy: OUTSTOCK_STORE.editRequestOutstock.header.requestBy,
-      //   outsourcePONo: OUTSTOCK_STORE.editRequestOutstock.header.outsourcePONo,
-      // });
     }
-    // formRef.value.setValues({
-    //   requestNo: OUTSTOCK_STORE.editRequestOutstock.header.requestNo,
-    //   requestDate: new Date(OUTSTOCK_STORE.editRequestOutstock.header.requestDate),
-    //   outType: OUTSTOCK_STORE.editRequestOutstock.header.outType,
-    //   requestBy: OUTSTOCK_STORE.editRequestOutstock.header.requestBy,
-    //   outsourcePONo: OUTSTOCK_STORE.editRequestOutstock.header.outsourcePONo,
-    // });
   }
 });
 
@@ -391,10 +390,27 @@ onMounted(async () => {
   loading.value = false;
 });
 
+onUnmounted(() => {
+  // RESET EDIT ID WHEN UNMOUNTED
+  OUTSTOCK_STORE.OUT_EDITID = null;
+  isEditMode.value = false;
+});
 watch(
   () => OUTSTOCK_STORE.itemListRequest,
   (newVal) => {
     console.log(newVal);
+  }
+);
+
+watch(
+  () => OUTSTOCK_STORE.itemListRequest,
+  async (newVal) => {
+    console.log(newVal);
+    if (newVal.filter((item) => item.outStatus === true).length > 0) {
+      closable.value = true;
+    } else {
+      closable.value = false;
+    }
   }
 );
 </script>
