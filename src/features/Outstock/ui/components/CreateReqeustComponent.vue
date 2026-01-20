@@ -441,17 +441,17 @@ watch(
   }
 );
 
-watch(
-  () => OUTSTOCK_STORE.itemListRequest,
-  async (newVal) => {
-    console.log(newVal);
-    if (newVal.filter((item) => item.outStatus === true).length > 0) {
-      closable.value = true;
-    } else {
-      closable.value = false;
-    }
-  }
-);
+// watch(
+//   () => OUTSTOCK_STORE.itemListRequest,
+//   async (newVal) => {
+//     console.log(newVal);
+//     if (newVal.filter((item) => item.outStatus === true).length > 0) {
+//       closable.value = true;
+//     } else {
+//       closable.value = false;
+//     }
+//   }
+// );
 </script>
 
 <style scoped></style>
