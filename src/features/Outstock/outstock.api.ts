@@ -96,6 +96,31 @@ export const createRequestOutstock = async (req: OutstockRequest) => {
   }
 };
 
+export const updateRequestOutStock = async (
+  outNo: string,
+  req: OutstockRequest
+) => {
+  try {
+    const res = await apiService.put(
+      `/rfidApi/FPSWarehouse/UpdateRequestOutstock/${outNo}`,
+      req
+    );
+    return res.data;
+  } catch (err: any) {
+    return err;
+  }
+};
+
+export const deleteRequestOutStock = async (outNo: string) => {
+  try {
+    var res = await apiService.delete(
+      `/rfidApi/FPSWarehouse/DeleteRequestOutstock/${outNo}`
+    );
+    return res.data;
+  } catch (err: any) {
+    return err;
+  }
+};
 export const PODescApi = () => {
   const api = "/rfidApi/PODesc/OutOptions";
 

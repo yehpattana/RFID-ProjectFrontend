@@ -206,7 +206,7 @@ onMounted(async () => {
 onMounted(async () => {
   const res = await GetWarehouseRfids();
   rfidInWarehouse.value = res;
-  RECEIVE_STORE.listDataRFIDPO = [];
+
   console.log(res);
 });
 

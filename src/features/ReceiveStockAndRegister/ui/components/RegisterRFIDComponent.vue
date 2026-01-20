@@ -211,6 +211,30 @@
         </div>
       </div>
 
+      <!-- Location -->
+      <div class="col-span-3 space-y-2">
+        <label for="remark" class="font-semibold">
+          Location <span class="text-red-500 font-semibold">*</span>
+        </label>
+        <div class="flex flex-col">
+          <InputText
+            class="flex-1 mt-1"
+            size="small"
+            name="location"
+            placeholder="Location"
+            fluid
+          />
+
+          <Message
+            v-if="$form.location?.invalid"
+            severity="error"
+            size="small"
+            variant="simple"
+          >
+            {{ $form.location.error?.message }}
+          </Message>
+        </div>
+      </div>
       <!-- Remark -->
       <div class="col-span-3 space-y-2">
         <label for="remark" class="font-semibold"> Remark </label>
@@ -367,6 +391,15 @@ const resolver = ({ values }: any) => {
     ];
   }
 
+  // Location
+  if (!values.location) {
+    errors.location = [
+      {
+        type: "required",
+        message: "Location is required.",
+      },
+    ];
+  }
   // Warehouse
   // NOTE: name="warehouse.name" → ค่าใน values จะเป็นแบบ: { warehouse: { name: "..."} }
   // warehouse validation
@@ -435,6 +468,7 @@ const onFormSubmit = ({ valid, values }: any) => {
       invoiceDate: values.invoiceDate,
       warehouse: values.warehouse,
       remark: values.remark,
+      location: values.location,
       companyCode: AUTH_STORE.Auth?.GetUserData().companyCode ?? "",
       createdBy: AUTH_STORE.Auth?.GetUserData().fullName ?? "admin",
       rfidlist: RECEIVE_STORE.listDataRFIDPO.map((item) => {

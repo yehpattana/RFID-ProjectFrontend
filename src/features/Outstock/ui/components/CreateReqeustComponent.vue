@@ -16,7 +16,7 @@
           v-if="OUTSTOCK_STORE.OUT_EDITID"
           severity="danger"
           label="Delete"
-          @click="onDelete"
+          @click="onDelete(OUTSTOCK_STORE.OUT_EDITID)"
         />
       </div>
 
@@ -183,9 +183,11 @@ import AddProductForm from "../view/AddProductForm.vue";
 import {
   AutorunOutNo,
   createRequestOutstock,
+  deleteRequestOutStock,
   fetchRequestOutstockByOutNo,
   GetShowRequestOut,
   PODescApi,
+  updateRequestOutStock,
   warehouseInOutType,
 } from "../../outstock.api";
 import { outstockStore } from "../../outstock.store";
@@ -217,7 +219,7 @@ const optionPO = ref<string[]>([]);
 const optionInOutType = ref<string[]>([]);
 const loading = ref<boolean>(false);
 const closable = ref(false);
-const onDelete = () => {
+const onDelete = (outNo: string) => {
   confirm.require({
     message: "Are you sure you want to delete?",
     header: "Confirmation",
@@ -231,8 +233,8 @@ const onDelete = () => {
       label: "Save",
     },
     accept: async () => {
-      if (RECEIVE_STORE.editReceiveId) {
-        const res = await DeleteWarehouseReceive(RECEIVE_STORE.editReceiveId);
+      if (outNo) {
+        const res = await deleteRequestOutStock(outNo);
         if (res.isSuccess) {
           toast.add({
             severity: "success",
@@ -241,7 +243,7 @@ const onDelete = () => {
             life: 3000,
           });
           resetForm();
-          router.push("/receivetostockandregister");
+          router.push("/queueoutstock");
         } else {
           toast.add({
             severity: "error",
@@ -286,11 +288,21 @@ const resolver = ({ values }: any) => {
 
 const onFormSubmit = async ({ valid, values }: any) => {
   if (!valid) return;
+  let requestDate = values.requestDate;
 
+  if (values.requestDate instanceof Date) {
+    const d = values.requestDate;
+    requestDate =
+      d.getFullYear() +
+      "-" +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(d.getDate()).padStart(2, "0");
+  }
   const request = {
     header: {
       requestNo: values.requestNo,
-      requestDate: values.requestDate,
+      requestDate,
       outType: values.outType,
       requestBy: values.requestBy,
       poNo: values.outsourcePONo,
@@ -310,24 +322,47 @@ const onFormSubmit = async ({ valid, values }: any) => {
       label: "Save",
     },
     accept: async () => {
-      const res = await createRequestOutstock(request);
-      console.log(res);
-      console.log("REQUEST PAYLOAD", request);
-      if (res.isSuccess) {
-        toast.add({
-          severity: "success",
-          summary: "Confirmed",
-          detail: "Create request outstock success",
-          life: 3000,
-        });
+      if (!isEditMode.value) {
+        const res = await createRequestOutstock(request);
+        console.log(res);
+        console.log("REQUEST PAYLOAD", request);
+        if (res.isSuccess) {
+          toast.add({
+            severity: "success",
+            summary: "Confirmed",
+            detail: "Create request outstock success",
+            life: 3000,
+          });
+        } else {
+          toast.add({
+            severity: "error",
+            summary: "Failed",
+            detail: res.message,
+            life: 3000,
+          });
+        }
       } else {
-        toast.add({
-          severity: "error",
-          summary: "Failed",
-          detail: res.message,
-          life: 3000,
-        });
+        const res = await updateRequestOutStock(
+          request.header.requestNo,
+          request
+        );
+        if (res.isSuccess) {
+          toast.add({
+            severity: "success",
+            summary: "Confirmed",
+            detail: "Create request outstock success",
+            life: 3000,
+          });
+        } else {
+          toast.add({
+            severity: "error",
+            summary: "Failed",
+            detail: res.message,
+            life: 3000,
+          });
+        }
       }
+
       resetForm();
       OUTSTOCK_STORE.itemListRequest = [];
     },
@@ -341,15 +376,21 @@ const onFormSubmit = async ({ valid, values }: any) => {
 
 const resetForm = async () => {
   // reset form ทั้งหมด
-  // formRef.value.reset();
+  if (formRef.value) {
+    formRef.value.reset();
+  }
 
   // set ค่า default หลัง reset
-  formRef.value.setValues({
-    receiveType: "Purchase",
-  });
+  // formRef.value.setValues({
+  //   receiveType: "Purchase",
+  // });
 
   // reset RFID list
   RECEIVE_STORE.listDataRFIDPO = [];
+  isEditMode.value = false;
+  OUTSTOCK_STORE.itemListRequest = [];
+  OUTSTOCK_STORE.OUT_EDITID = null;
+
   await nextTick();
 };
 const autorunRequestNo = async () => {
@@ -361,11 +402,7 @@ const autorunRequestNo = async () => {
 
 onMounted(async () => {
   console.log(OUTSTOCK_STORE.OUT_EDITID);
-  if (
-    OUTSTOCK_STORE.OUT_EDITID != "" &&
-    OUTSTOCK_STORE.OUT_EDITID != null &&
-    OUTSTOCK_STORE.requestScanOutstock != null
-  ) {
+  if (OUTSTOCK_STORE.OUT_EDITID != "" && OUTSTOCK_STORE.OUT_EDITID != null) {
     const res = await fetchRequestOutstockByOutNo(OUTSTOCK_STORE.OUT_EDITID);
     console.log(res);
     if (res.data.length > 0) {
@@ -392,8 +429,10 @@ onMounted(async () => {
 
 onUnmounted(() => {
   // RESET EDIT ID WHEN UNMOUNTED
+
   OUTSTOCK_STORE.OUT_EDITID = null;
   isEditMode.value = false;
+  resetForm();
 });
 watch(
   () => OUTSTOCK_STORE.itemListRequest,

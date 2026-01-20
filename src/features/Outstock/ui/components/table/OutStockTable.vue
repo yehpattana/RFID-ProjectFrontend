@@ -28,7 +28,15 @@
         <template v-if="col.field === 'outNo'" #body="{ data }">
           <span
             class="text-sky-600 cursor-pointer hover:underline"
-            @click="edit(data.outNo)"
+            @click="
+              edit(
+                data.outNo,
+                data.itemCode,
+                data.colorCode,
+                data.size,
+                data.outQty
+              )
+            "
           >
             {{ data.outNo }}
           </span>
@@ -74,13 +82,21 @@
               label="Scan Out"
               size="small"
               severity="info"
-              @click="edit(data.outNo)"
+              @click="
+                edit(
+                  data.outNo,
+                  data.itemCode,
+                  data.colorCode,
+                  data.size,
+                  data.outQty
+                )
+              "
             />
 
             <Button
               @click="
                 async () => {
-                  edit(data.outNo);
+                  edit(data.outNo, data.itemCode, data.colorCode, data.size);
                   console.log(data);
                   OUTSTOCK_STORE.requestOutStock = {
                     outNo: data.outNo,
@@ -94,6 +110,7 @@
               label="Edit Request"
               size="small"
               severity="secondary"
+              :disabled="data.outType === 'Sell from Shopify'"
             />
 
             <!-- <Button
@@ -192,9 +209,22 @@ const clearDatePicker = () => {
   selectDate.value = null; // สำคัญมาก
   products.value = data.value; // reset table
 };
-const edit = (receiveNo: string) => {
-  OUTSTOCK_STORE.OUT_EDITID = receiveNo;
-  console.log(receiveNo);
+const edit = (
+  outNo: string,
+  itemCode: string,
+  color: string,
+  size: string,
+  qty?: number
+) => {
+  OUTSTOCK_STORE.OUT_EDITID = outNo;
+  OUTSTOCK_STORE.OUT_EDITID = outNo;
+  OUTSTOCK_STORE.requestOutStock = {
+    outNo: outNo,
+    itemCode: itemCode,
+    color: color,
+    size: size,
+    qty: qty || 0,
+  };
   router.push("/queueoutstock/scanoutstock");
 };
 

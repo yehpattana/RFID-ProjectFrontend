@@ -185,7 +185,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { onUnmounted, ref, watch } from "vue";
 import { z } from "zod";
 import { zodResolver } from "@primevue/forms/resolvers/zod";
 import type { FormSubmitEvent } from "@primevue/forms";
@@ -366,6 +366,7 @@ watch(
 
     const res = await GetShowRequestOut(newVal);
     const data = res.data?.[0];
+    console.log(data);
     if (!data) return;
 
     formRef.value.setValues({
@@ -374,7 +375,7 @@ watch(
       productCode: data.itemCode,
       color: data.colorCode,
       size: data.size,
-      outQty: data.outQty,
+      outQty: newVal.qty,
     });
 
     request.value = {
@@ -384,7 +385,7 @@ watch(
       productCode: data.itemCode,
       color: data.colorCode,
       size: data.size,
-      outQty: data.outQty,
+      outQty: newVal.qty as any,
     };
 
     qtyOut.value = data.outQty;
@@ -399,6 +400,10 @@ watch(
     await getDetailRequest(newVal);
   }
 );
+
+onUnmounted(() => {
+  OUTSTOCK_STORE.OUT_EDITID = null;
+});
 </script>
 
 <style scoped></style>

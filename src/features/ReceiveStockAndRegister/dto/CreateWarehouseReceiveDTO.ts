@@ -9,6 +9,7 @@ export interface CreateWarehouseReceiveRequest {
   warehouse: string;
   createdBy: string;
   remark?: string;
+  location: string;
   rfidlist: WarehouseRFIdItem[];
 }
 

@@ -283,6 +283,7 @@ const onFormSubmit = ({ valid, values }: any) => {
       invoiceNo: values.invoiceNo ?? null,
       invoiceDate: values.invoiceDate ?? null,
       warehouse: values.warehouse ?? null,
+      location: values.location ?? null,
       remark: values.remark ?? null,
       companyCode: AUTH_STORE.Auth?.GetUserData().companyCode ?? "",
       createdBy: AUTH_STORE.Auth?.GetUserData().fullName ?? "admin",

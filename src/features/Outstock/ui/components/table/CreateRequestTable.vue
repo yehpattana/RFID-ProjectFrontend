@@ -105,6 +105,7 @@ const filters = ref({
 });
 
 const AddProductItem = (newItem: RequestOutItem) => {
+  console.error(newItem);
   if (
     OUTSTOCK_STORE.itemListRequest.some(
       (item) =>

@@ -111,7 +111,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { onUnmounted, ref, watch } from "vue";
 import { z } from "zod";
 import { zodResolver } from "@primevue/forms/resolvers/zod";
 import type { FormSubmitEvent } from "@primevue/forms";
@@ -172,8 +172,6 @@ const onFormSubmit = (e: FormSubmitEvent) => {
     .then((resUom) => {
       checkDetail(payload.productCode, payload.color, payload.size)
         .then((res) => {
-          console.warn(res);
-          console.warn(resUom);
           if (resUom.data === null || resUom.data === undefined) {
             alert("ไม่พบข้อมูลสินค้า");
             return;
@@ -184,6 +182,13 @@ const onFormSubmit = (e: FormSubmitEvent) => {
               item.color === payload.color &&
               item.size === payload.size
           );
+          console.log(
+            existData,
+            " ",
+            payload,
+            " ",
+            OUTSTOCK_STORE.itemListRequest
+          );
           const newItem: RequestOutItem = {
             productCode: payload.productCode,
             color: payload.color,
@@ -191,14 +196,21 @@ const onFormSubmit = (e: FormSubmitEvent) => {
             qty: payload.qty,
             uom: resUom.data || "N/A",
           };
-          console.error(res.data.length);
-          if (res.data.length <= 0) {
-            itemListRequest.value.push(newItem);
+
+          if (res.data.length > 0) {
+            if (
+              res.data[0].balanceQty < payload.qty ||
+              (existData &&
+                res.data[0].balanceQty < existData.qty + payload.qty)
+            ) {
+              alert("เบิกสินค้าเกินจำนวนคงเหลือในคลัง");
+              return;
+            }
 
             emit("update:itemListRequest", newItem);
             return;
           } else {
-            alert("สินค้ามีการเบิกออกไปแล้ว");
+            alert("ไม่พบข้อมูลสินค้าในคลัง");
             return;
           }
           //   if (res.data[0].balanceQty < payload.qty) {
@@ -247,6 +259,10 @@ watch(
     itemListRequest.value = newVal;
   }
 );
+
+onUnmounted(() => {
+  OUTSTOCK_STORE.OUT_EDITID = null;
+});
 </script>
 
 <style scoped></style>

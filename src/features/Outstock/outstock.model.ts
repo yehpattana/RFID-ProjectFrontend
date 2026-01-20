@@ -98,4 +98,5 @@ export interface ShowRequestOutResponseDTO {
   itemCode: string;
   color: string;
   size: string;
+  qty?: number;
 }

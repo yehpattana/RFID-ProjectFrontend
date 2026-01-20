@@ -18,14 +18,14 @@
                 }
               "
             />
-            <Button
+            <!-- <Button
               label="Scan"
               @click="
                 () => {
                   router.push('/queueoutstock/scanoutstock');
                 }
               "
-            />
+            /> -->
           </div>
 
           <OutStockTable />
@@ -54,7 +54,7 @@ const OUTSTOCK_STORE = outstockStore();
 
 onMounted(() => {
   RECEIVE_STORE.editReceiveId = null;
-  OUTSTOCK_STORE.OUT_EDITID = "";
+  OUTSTOCK_STORE.OUT_EDITID = null;
 });
 </script>
 

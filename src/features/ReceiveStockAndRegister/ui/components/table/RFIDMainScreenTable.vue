@@ -293,6 +293,7 @@ const filters = ref({
 const productTransactionColumns = ref([
   { field: "warehouse", header: "Warehouse", filter: true },
   { field: "rfId", header: "RFID", filter: true },
+  { field: "locations", header: "Location", filter: true },
   // { field: "productBarcode", header: "Barcode", filter: true },
   { field: "sku", header: "SKU", filter: true },
   { field: "itemCode", header: "ItemCode", filter: true },

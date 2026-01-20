@@ -18,6 +18,7 @@ export interface ProductTransactionResult {
   rFId: string | null;
   productBarcode: string | null;
   sku: string | null;
+  locations: string | null;
   itemCode: string | null;
   colorCode: string | null;
   size: string | null;
