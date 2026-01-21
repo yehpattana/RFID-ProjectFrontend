@@ -1,18 +1,7 @@
-# rfis-stock
-
-This template should help get you started developing with Vue 3 in Vite.
-
-## Recommended IDE Setup
-
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
+## download nodejs
+```sh
+https://nodejs.org/dist/v22.22.0/node-v22.22.0-x64.msi
+```
 
 ## Project Setup
 
@@ -20,14 +9,13 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 npm install
 ```
 
-### Compile and Hot-Reload for Development
-
+### install serve
 ```sh
-npm run dev
+npm install serve -g
 ```
 
-### Type-Check, Compile and Minify for Production
+### Build Project
 
 ```sh
-npm run build
+npx vite build --mode production
 ```
