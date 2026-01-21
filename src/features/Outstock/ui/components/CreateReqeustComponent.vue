@@ -21,6 +21,13 @@
       </div>
 
       <div class="grid grid-cols-2 gap-3 p-3">
+        <div
+          v-if="AlertMessage != ''"
+          class="col-span-2 p-3 bg-sky-600 rounded-md"
+        >
+          <span class="text-yellow-300 font-bold">Warning </span>
+          <span class="text-white font-semibold">: {{ AlertMessage }}</span>
+        </div>
         <!-- Request No -->
         <div class="space-y-1">
           <label class="font-semibold">
@@ -210,7 +217,7 @@ const MASTER_STORE = useMaster();
 const AUTH_STORE = AuthStore();
 const OUTSTOCK_STORE = outstockStore();
 const formRef = ref<any>();
-
+const AlertMessage = ref<string>("");
 const isEditMode = ref<boolean>(false);
 const initialValues = ref({
   outType: "Outstock",
@@ -429,9 +436,9 @@ onMounted(async () => {
 
 onUnmounted(() => {
   // RESET EDIT ID WHEN UNMOUNTED
-
   OUTSTOCK_STORE.OUT_EDITID = null;
   isEditMode.value = false;
+  AlertMessage.value = "";
   resetForm();
 });
 watch(
@@ -441,17 +448,19 @@ watch(
   }
 );
 
-// watch(
-//   () => OUTSTOCK_STORE.itemListRequest,
-//   async (newVal) => {
-//     console.log(newVal);
-//     if (newVal.filter((item) => item.outStatus === true).length > 0) {
-//       closable.value = true;
-//     } else {
-//       closable.value = false;
-//     }
-//   }
-// );
+watch(
+  () => OUTSTOCK_STORE.itemListRequest,
+  async (newVal) => {
+    console.log(newVal);
+    if (newVal.filter((item) => item.outStatus === true).length > 0) {
+      closable.value = true;
+      AlertMessage.value =
+        "Request นี้มีการเบิกออกไปบางส่วนแล้วไม่สามารถแก้ไขได้";
+    } else {
+      closable.value = false;
+    }
+  }
+);
 </script>
 
 <style scoped></style>

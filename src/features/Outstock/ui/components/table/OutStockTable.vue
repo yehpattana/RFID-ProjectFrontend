@@ -15,17 +15,24 @@
     >
       <template #empty>No data</template>
 
+      <!-- Request No Column -->
       <Column
-        v-for="col in requestOutStockColumns"
-        :key="col.field"
-        :field="col.field"
-        :header="col.header"
-        :filter="col.filter"
-        :dataType="col.dataType"
+        field="outNo"
+        header="Request No"
         sortable
+        :showFilterMenu="false"
       >
-        <!-- clickable Request No -->
-        <template v-if="col.field === 'outNo'" #body="{ data }">
+        <template #filter="{ filterModel, filterCallback }">
+          <InputText
+            v-model="filterModel.value"
+            type="text"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+            size="small"
+          />
+        </template>
+        <template #body="{ data }">
           <span
             class="text-sky-600 cursor-pointer hover:underline"
             @click="
@@ -41,40 +48,167 @@
             {{ data.outNo }}
           </span>
         </template>
+      </Column>
 
-        <!-- date format -->
-        <template v-if="col.field === 'requestDate'" #body="{ data }">
+      <!-- Request Date Column -->
+      <Column
+        field="requestDate"
+        header="Request Date"
+        sortable
+        dataType="date"
+        :showFilterMenu="false"
+      >
+        <template #filter="{ filterModel, filterCallback }">
+          <DatePicker
+            v-model="filterModel.value"
+            @update:modelValue="filterCallback()"
+            dateFormat="dd/mm/yy"
+            placeholder="Select Date"
+            class="w-full"
+            size="small"
+          />
+        </template>
+        <template #body="{ data }">
           {{ formatDate(data.requestDate) }}
         </template>
+      </Column>
 
-        <!-- color filter -->
-        <template
-          v-if="col.field === 'color'"
-          #filter="{ filterModel, filterCallback }"
-        >
+      <!-- Out Type Column -->
+      <Column
+        field="outType"
+        header="Out Type"
+        sortable
+        :showFilterMenu="false"
+      >
+        <template #filter="{ filterModel, filterCallback }">
+          <InputText
+            v-model="filterModel.value"
+            type="text"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+            size="small"
+          />
+        </template>
+        <template #body="{ data }">
+          {{ data.outType }}
+        </template>
+      </Column>
+
+      <!-- Request By Column -->
+      <Column
+        field="requestBy"
+        header="Request By"
+        sortable
+        :showFilterMenu="false"
+      >
+        <template #filter="{ filterModel, filterCallback }">
+          <InputText
+            v-model="filterModel.value"
+            type="text"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+            size="small"
+          />
+        </template>
+        <template #body="{ data }">
+          {{ data.requestBy }}
+        </template>
+      </Column>
+
+      <!-- Product Code Column -->
+      <Column
+        field="itemCode"
+        header="Product Code"
+        sortable
+        :showFilterMenu="false"
+      >
+        <template #filter="{ filterModel, filterCallback }">
+          <InputText
+            v-model="filterModel.value"
+            type="text"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+            size="small"
+          />
+        </template>
+        <template #body="{ data }">
+          {{ data.itemCode }}
+        </template>
+      </Column>
+
+      <!-- Color Column -->
+      <Column field="colorCode" header="Color" sortable :showFilterMenu="false">
+        <template #filter="{ filterModel, filterCallback }">
           <MultiSelect
             v-model="filterModel.value"
             :options="[...new Set(products.map((p) => p.colorCode))]"
             @change="filterCallback()"
             size="small"
             placeholder="Color"
+            class="w-full"
+            :maxSelectedLabels="1"
           />
         </template>
+        <template #body="{ data }">
+          {{ data.colorCode }}
+        </template>
+      </Column>
 
-        <!-- size filter -->
-        <template
-          v-if="col.field === 'size'"
-          #filter="{ filterModel, filterCallback }"
-        >
+      <!-- Size Column -->
+      <Column field="size" header="Size" sortable :showFilterMenu="false">
+        <template #filter="{ filterModel, filterCallback }">
           <MultiSelect
             v-model="filterModel.value"
             :options="[...new Set(products.map((p) => p.size))]"
             @change="filterCallback()"
             size="small"
             placeholder="Size"
+            class="w-full"
+            :maxSelectedLabels="1"
           />
         </template>
+        <template #body="{ data }">
+          {{ data.size }}
+        </template>
       </Column>
+
+      <!-- Qty Column -->
+      <Column field="outQty" header="Qty" sortable :showFilterMenu="false">
+        <template #filter="{ filterModel, filterCallback }">
+          <InputNumber
+            v-model="filterModel.value"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+            size="small"
+          />
+        </template>
+        <template #body="{ data }">
+          {{ data.outQty }}
+        </template>
+      </Column>
+
+      <!-- UOM Column -->
+      <Column field="uom" header="UOM" sortable :showFilterMenu="false">
+        <template #filter="{ filterModel, filterCallback }">
+          <InputText
+            v-model="filterModel.value"
+            type="text"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+            size="small"
+          />
+        </template>
+        <template #body="{ data }">
+          {{ data.uom }}
+        </template>
+      </Column>
+
+      <!-- Action Column -->
       <Column header="Action" :exportable="false" style="width: 120px">
         <template #body="{ data }">
           <div class="flex gap-2 justify-center">
@@ -112,16 +246,10 @@
               severity="secondary"
               :disabled="data.outType === 'Sell from Shopify'"
             />
-
-            <!-- <Button
-              icon="pi pi-trash"
-              size="small"
-              severity="danger"
-              @click="remove(data.outNo)"
-            /> -->
           </div>
         </template>
       </Column>
+
       <template #footer> Total {{ products?.length ?? 0 }} items </template>
     </DataTable>
   </div>
@@ -141,6 +269,7 @@ import DatePicker from "primevue/datepicker";
 import { fetchRequestOutstock } from "@/features/Outstock/outstock.api";
 import type { OutRequest } from "@/features/Outstock/outstock.model";
 import { outstockStore } from "@/features/Outstock/outstock.store";
+
 const products = ref<OutRequest[]>([]);
 
 const requestOutStockColumns = ref([
@@ -156,29 +285,30 @@ const requestOutStockColumns = ref([
   { field: "itemCode", header: "Product Code", filter: true },
   { field: "colorCode", header: "Color", filter: true },
   { field: "size", header: "Size", filter: true },
-  { field: "outQty", header: "Qty", filter: false },
+  { field: "outQty", header: "Qty", filter: true },
   { field: "uom", header: "UOM", filter: true },
 ]);
+
 const OUTSTOCK_STORE = outstockStore();
 const { getTrans } = useFPSProductTransCompose();
 const { GetReceiveIn } = useFPSWarehouseCompos();
 const router = useRouter();
 const data = ref<OutRequest[]>([]);
 const selectDate = ref<[Date | null, Date | null] | null>(null);
+
 const filters = ref({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
-
-  requestNo: { value: null, matchMode: FilterMatchMode.CONTAINS },
+  outNo: { value: null, matchMode: FilterMatchMode.CONTAINS },
   requestDate: { value: null, matchMode: FilterMatchMode.DATE_IS },
   outType: { value: null, matchMode: FilterMatchMode.CONTAINS },
   requestBy: { value: null, matchMode: FilterMatchMode.CONTAINS },
-  productBarcode: { value: null, matchMode: FilterMatchMode.CONTAINS },
-  sku: { value: null, matchMode: FilterMatchMode.CONTAINS },
-  productCode: { value: null, matchMode: FilterMatchMode.CONTAINS },
-  color: { value: null, matchMode: FilterMatchMode.IN },
+  itemCode: { value: null, matchMode: FilterMatchMode.CONTAINS },
+  colorCode: { value: null, matchMode: FilterMatchMode.IN },
   size: { value: null, matchMode: FilterMatchMode.IN },
+  outQty: { value: null, matchMode: FilterMatchMode.EQUALS },
   uom: { value: null, matchMode: FilterMatchMode.CONTAINS },
 });
+
 function filterDateBetween(value: [Date | null, Date | null] | null) {
   console.log(value);
   if (
@@ -205,10 +335,12 @@ function filterDateBetween(value: [Date | null, Date | null] | null) {
     return itemDate >= from && itemDate <= to;
   });
 }
+
 const clearDatePicker = () => {
-  selectDate.value = null; // สำคัญมาก
-  products.value = data.value; // reset table
+  selectDate.value = null;
+  products.value = data.value;
 };
+
 const edit = (
   outNo: string,
   itemCode: string,

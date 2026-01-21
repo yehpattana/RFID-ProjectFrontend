@@ -180,14 +180,9 @@ onMounted(async () => {
             status: EPCDDetail.isFound,
             sku: EPCDDetail.sku,
           };
-          const inList = RECEIVE_STORE.listDataRFIDPO.find(
-            (item) => item.rfid === newItem.rfid
-          );
-          if (inList != null) {
-            newItem.status = true;
-            newItem.sku = inList.SKU;
+          if (EPCDDetail.isOut) {
+            newItem.status = false;
           }
-
           console.log(maxScaned.value + " " + listData.value.length);
           listData.value.push(newItem);
         }

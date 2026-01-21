@@ -206,6 +206,7 @@ import {
 } from "../../outstock.api";
 import ConfirmDialog from "primevue/confirmdialog";
 import { useConfirm } from "primevue";
+import router from "@/router";
 // === store ===
 const OUTSTOCK_STORE = outstockStore();
 // ===== form ref =====
@@ -304,6 +305,7 @@ const addRFID = async (rfid: RFIDType[]) => {
         console.log(res);
         if (res.isSuccess) {
           alert("Save successful");
+          router.push("/queueoutstock");
           OUTSTOCK_STORE.requestScanOutstock = {
             requestOutNo: "AUTO-GEN",
             outType: "Adjust",

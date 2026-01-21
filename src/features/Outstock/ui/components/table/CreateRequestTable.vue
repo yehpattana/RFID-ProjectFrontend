@@ -28,21 +28,94 @@
           />
         </div>
       </template>
+
+      <!-- Product Code Column -->
       <Column
-        v-for="col in outStockColumns"
-        :key="col.field"
-        :field="col.field"
-        :header="col.header"
-        :filter="col.filter"
+        field="productCode"
+        header="Product Code"
         sortable
+        :showFilterMenu="false"
       >
-        <!-- Qty ชิดขวา -->
-        <template v-if="col.field === 'qty'" #body="{ data }">
+        <template #filter="{ filterModel, filterCallback }">
+          <InputText
+            v-model="filterModel.value"
+            type="text"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+          />
+        </template>
+        <template #body="{ data }">
+          {{ data.productCode }}
+        </template>
+      </Column>
+
+      <!-- Color Column -->
+      <Column field="color" header="Color" sortable :showFilterMenu="false">
+        <template #filter="{ filterModel, filterCallback }">
+          <InputText
+            v-model="filterModel.value"
+            type="text"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+          />
+        </template>
+        <template #body="{ data }">
+          {{ data.color }}
+        </template>
+      </Column>
+
+      <!-- Size Column -->
+      <Column field="size" header="Size" sortable :showFilterMenu="false">
+        <template #filter="{ filterModel, filterCallback }">
+          <InputText
+            v-model="filterModel.value"
+            type="text"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+          />
+        </template>
+        <template #body="{ data }">
+          {{ data.size }}
+        </template>
+      </Column>
+
+      <!-- Qty Column -->
+      <Column field="qty" header="Qty" sortable :showFilterMenu="false">
+        <template #filter="{ filterModel, filterCallback }">
+          <InputNumber
+            v-model="filterModel.value"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+          />
+        </template>
+        <template #body="{ data }">
           <span class="font-semibold text-right block">
             {{ data.qty }}
           </span>
         </template>
       </Column>
+
+      <!-- UOM Column -->
+      <Column field="uom" header="UOM" sortable :showFilterMenu="false">
+        <template #filter="{ filterModel, filterCallback }">
+          <InputText
+            v-model="filterModel.value"
+            type="text"
+            @input="filterCallback()"
+            placeholder="Search"
+            class="w-full"
+          />
+        </template>
+        <template #body="{ data }">
+          {{ data.uom }}
+        </template>
+      </Column>
+
+      <!-- Action Column -->
       <Column header="Action" style="width: 6rem" bodyClass="text-center">
         <template #body="{ index }">
           <Button
@@ -55,11 +128,13 @@
           />
         </template>
       </Column>
-      <template #footer> Total {{ items.length }} items </template>
+
+      <template #footer>
+        Total {{ OUTSTOCK_STORE.itemListRequest.length }} items
+      </template>
     </DataTable>
 
     <RFIDModal v-model:visible="visible" title="Add Product Item">
-      <!-- The modal content can be placed here if needed -->
       <AddProductForm @update:itemListRequest="AddProductItem" />
     </RFIDModal>
   </div>
@@ -73,27 +148,11 @@ import RFIDModal from "@/features/ReceiveStockAndRegister/ui/components/modal/RF
 import AddProductForm from "../../view/AddProductForm.vue";
 import { outstockStore } from "@/features/Outstock/outstock.store";
 import { getDetailRequest } from "@/features/Outstock/outstock.api";
+
 const visible = ref(false);
 const OUTSTOCK_STORE = outstockStore();
 const props = defineProps<{ showBtn: boolean }>();
 const closable = ref(false);
-const outStockColumns = ref([
-  { field: "productCode", header: "Product Code", filter: true },
-  { field: "color", header: "Color", filter: true },
-  { field: "size", header: "Size", filter: true },
-  { field: "qty", header: "Qty", filter: true },
-  { field: "uom", header: "UOM", filter: true },
-]);
-
-const items = ref<RequestOutItem[]>([
-  {
-    productCode: "P-001",
-    color: "Red",
-    size: "M",
-    qty: 10,
-    uom: "PCS",
-  },
-]);
 
 const filters = ref({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
