@@ -299,6 +299,7 @@ const onFormSubmit = ({ valid, values }: any) => {
         } as WarehouseRFIdItem;
       }),
     };
+    
     console.log(request);
     confirm.require({
       message: "Are you sure you want to proceed?",
