@@ -141,6 +141,23 @@
         </Message>
       </div>
 
+
+            <!-- Delivery No -->
+      <div class="space-y-1">
+        <label class="font-semibold"
+          >Delivery No<span class="text-red-500 font-semibold">*</span></label
+        >
+        <InputText class="mt-1" name="location" size="small" fluid />
+        <Message
+          v-if="$form.location?.invalid"
+          severity="error"
+          size="small"
+          variant="simple"
+        >
+          {{ $form.location.error?.message }}
+        </Message>
+      </div>
+
       <!-- Submit -->
       <div class="col-span-2 mt-4">
         <Button
