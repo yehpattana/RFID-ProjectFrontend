@@ -142,10 +142,10 @@
       </div>
 
 
-            <!-- Delivery No -->
+            <!-- Location -->
       <div class="space-y-1">
         <label class="font-semibold"
-          >Delivery No<span class="text-red-500 font-semibold">*</span></label
+          >Location<span class="text-red-500 font-semibold">*</span></label
         >
         <InputText class="mt-1" name="location" size="small" fluid />
         <Message

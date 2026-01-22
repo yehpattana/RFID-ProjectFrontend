@@ -135,7 +135,7 @@
         <!-- Warehouse -->
         <div class="space-y-2">
           <label class="font-semibold">
-            Outsource PO No, <span class="text-red-500">*</span>
+            Outsource PO No
           </label>
           <div>
             <Select
@@ -286,9 +286,7 @@ const resolver = ({ values }: any) => {
     errors.requestBy = [{ message: "Request By is required." }];
   }
 
-  if (!values.outsourcePONo) {
-    errors.outsourcePONo = [{ message: "Outsource PO No is required." }];
-  }
+
 
   return { values, errors };
 };
@@ -312,7 +310,7 @@ const onFormSubmit = async ({ valid, values }: any) => {
       requestDate,
       outType: values.outType,
       requestBy: values.requestBy,
-      poNo: values.outsourcePONo,
+      poNo: values.outsourcePONo ?? " ",
     },
     items: toRaw(OUTSTOCK_STORE.itemListRequest),
   };
