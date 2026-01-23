@@ -68,7 +68,7 @@
             <!-- items -->
             <div class="my-2 flex flex-col gap-1">
               <ul class="flex flex-col gap-1">
-                <li v-for="subitem in item.items" :key="subitem.label">
+                <li v-for="subitem in item.items as any" :key="subitem.label">
                   <button
                     @click="handleItemClick(subitem)"
                     :class="[
@@ -122,7 +122,7 @@
                     :class="['submenu-container', { active: subitem.active }]"
                   >
                     <button
-                      v-for="child in subitem.items"
+                      v-for="child in subitem.items as any"
                       :key="child.label"
                       @click="handleChildClick(child)"
                       :class="[
@@ -158,6 +158,7 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
+import { any } from "zod";
 
 const router = useRouter();
 const route = useRoute();
@@ -242,28 +243,28 @@ const items = ref([
   {
     label: "RFID Menu",
     items: [
-      {
-        label: "RFID Management",
-        icon: "pi pi-plus",
-        active: false,
-        items: [
-          {
-            label: "Register",
-            icon: "pi pi-fw pi-folder",
-            route: "/rfidregister",
-          },
-          {
-            label: "RegisterBySKU",
-            icon: "pi pi-fw pi-folder",
-            route: "/rfidregisterBySKU",
-          },
-          {
-            label: "Delete RFID",
-            icon: "pi pi-fw pi-folder",
-            route: "/deleterfid",
-          },
-        ],
-      },
+      // {
+      //   label: "RFID Management",
+      //   icon: "pi pi-plus",
+      //   active: false,
+      //   items: [
+      //     {
+      //       label: "Register",
+      //       icon: "pi pi-fw pi-folder",
+      //       route: "/rfidregister",
+      //     },
+      //     {
+      //       label: "RegisterBySKU",
+      //       icon: "pi pi-fw pi-folder",
+      //       route: "/rfidregisterBySKU",
+      //     },
+      //     {
+      //       label: "Delete RFID",
+      //       icon: "pi pi-fw pi-folder",
+      //       route: "/deleterfid",
+      //     },
+      //   ],
+      // },
       {
         label: "Stock Management",
         icon: "pi pi-box",
@@ -281,38 +282,38 @@ const items = ref([
           },
         ],
       },
-      {
-        label: "SCAN Stock",
-        icon: "pi pi-search",
-        route: "/scan",
-      },
+      // {
+      //   label: "SCAN Stock",
+      //   icon: "pi pi-search",
+      //   route: "/scan",
+      // },
     ],
   },
-  {
-    label: "Stock",
-    items: [
-      {
-        label: "Check Stock",
-        icon: "pi pi-box",
-        route: "/checkstock",
-      },
-      {
-        label: "Warehouse Stock",
-        icon: "pi pi-warehouse",
-        route: "/warehousestock",
-      },
-    ],
-  },
-  {
-    label: "Sale",
-    items: [
-      {
-        label: "Shopify Sale Daily",
-        icon: "pi pi-shopping-bag",
-        route: "/shopifysale",
-      },
-    ],
-  },
+  // {
+  //   label: "Stock",
+  //   items: [
+  //     {
+  //       label: "Check Stock",
+  //       icon: "pi pi-box",
+  //       route: "/checkstock",
+  //     },
+  //     {
+  //       label: "Warehouse Stock",
+  //       icon: "pi pi-warehouse",
+  //       route: "/warehousestock",
+  //     },
+  //   ],
+  // },
+  // {
+  //   label: "Sale",
+  //   items: [
+  //     {
+  //       label: "Shopify Sale Daily",
+  //       icon: "pi pi-shopping-bag",
+  //       route: "/shopifysale",
+  //     },
+  //   ],
+  // },
 ]);
 </script>
 

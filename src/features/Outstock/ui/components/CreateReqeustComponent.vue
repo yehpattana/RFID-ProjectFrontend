@@ -152,6 +152,31 @@
           </div>
         </div>
 
+
+
+        <!-- Location -->
+        <!-- <div class="space-y-2">
+          <label class="font-semibold">
+            Location <span class="text-red-500">*</span>
+          </label>
+          <div>
+            <InputText
+              class="mt-1"
+              size="small"
+              name="location"
+              placeholder="Enter Location"
+              :readonly="closable"
+              :disabled="closable"
+              fluid
+            />
+          </div>
+        </div> -->
+
+
+
+
+
+
         <!-- Submit -->
         <div class="col-span-2 mt-4">
           <Button
@@ -311,6 +336,8 @@ const onFormSubmit = async ({ valid, values }: any) => {
       outType: values.outType,
       requestBy: values.requestBy,
       poNo: values.outsourcePONo ?? " ",
+      // location: values.location ?? " ",
+      //ADD
     },
     items: toRaw(OUTSTOCK_STORE.itemListRequest),
   };
