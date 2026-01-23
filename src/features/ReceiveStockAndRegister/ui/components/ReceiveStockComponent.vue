@@ -207,7 +207,7 @@ import type {
 import type { RFIDPOBody } from "../../types/rfidtype";
 import { AuthStore } from "@/features/Login/ui/store/AuthStore";
 import type { summaryDataDTO } from "../../dto/SummaryDataDTO";
-
+import SummaryTable from "./table/SummaryTable.vue";
 const router = useRouter();
 const toast = useToast();
 const confirm = useConfirm();
