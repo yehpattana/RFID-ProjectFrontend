@@ -56,6 +56,15 @@
             "
           ></Button>
           <Button
+            security="warn"
+            label="Remove Error"
+            @click="
+              () => {
+                listData = listData.filter((item) => item.status);
+              }
+            "
+          />
+          <Button
             severity="info"
             label="Clear"
             @click="
