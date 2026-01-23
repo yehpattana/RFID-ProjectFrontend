@@ -141,8 +141,7 @@
         </Message>
       </div>
 
-
-            <!-- Location -->
+      <!-- Location -->
       <div class="space-y-1">
         <label class="font-semibold"
           >Location<span class="text-red-500 font-semibold">*</span></label
@@ -180,6 +179,12 @@
   <div class="card mt-4 shadow-xl">
     <RFIDReceiveTable />
   </div>
+
+  <div class="card mt-4 shadow-xl">
+    <div v-if="RECEIVE_STORE.listDataRFIDPO.length > 0" class="p-5">
+      <SummaryTable :sumData="sumData" :mapColorSize="sumQty" />
+    </div>
+  </div>
   <ConfirmDialog></ConfirmDialog>
 </template>
 
@@ -201,6 +206,7 @@ import type {
 } from "../../dto/CreateWarehouseReceiveDTO";
 import type { RFIDPOBody } from "../../types/rfidtype";
 import { AuthStore } from "@/features/Login/ui/store/AuthStore";
+import type { summaryDataDTO } from "../../dto/SummaryDataDTO";
 
 const router = useRouter();
 const toast = useToast();
@@ -218,6 +224,8 @@ const {
 const MASTER_STORE = useMaster();
 const RECEIVE_STORE = receiveStockStore();
 const formRef = ref<any>();
+const sumData = ref<summaryDataDTO[]>([]);
+const sumQty = ref<Map<string, number>>();
 const AUTH_STORE = AuthStore();
 const initialValues = ref({
   startReceiveDate: "",
@@ -316,7 +324,7 @@ const onFormSubmit = ({ valid, values }: any) => {
         } as WarehouseRFIdItem;
       }),
     };
-    
+
     console.log(request);
     confirm.require({
       message: "Are you sure you want to proceed?",
@@ -479,6 +487,49 @@ watch(
 onUnmounted(() => {
   RECEIVE_STORE.editReceiveId = null;
 });
+
+watch(
+  () => RECEIVE_STORE.listDataRFIDPO,
+  (newVal) => {
+    if (newVal.length === 0) {
+      sumData.value = [];
+      sumQty.value = new Map<string, number>();
+      return;
+    }
+    let mapColorSize = new Map<string, number>();
+    let da = RECEIVE_STORE.listDataRFIDPO.map((item) => {
+      return {
+        ProductCode: item.ProductCode,
+        Color: item.Color,
+        Size: item.Size,
+      };
+    });
+    da.forEach((item) => {
+      const key = `${item.ProductCode}_${item.Color}_${item.Size}`;
+      let existData = mapColorSize.get(key);
+      if (existData != null) {
+        mapColorSize.set(key, existData + 1);
+      } else {
+        mapColorSize.set(key, 1);
+      }
+    });
+
+    const seen = new Set<string>();
+
+    sumData.value = da.filter((item) => {
+      const key = `${item.ProductCode}_${item.Color}_${item.Size}`;
+
+      if (seen.has(key)) {
+        return false; // ซ้ำ → ตัดทิ้ง
+      }
+
+      seen.add(key);
+      return true; // ไม่ซ้ำ → เก็บ
+    });
+    sumQty.value = mapColorSize;
+  },
+  { deep: true }
+);
 </script>
 
 <style scoped></style>
